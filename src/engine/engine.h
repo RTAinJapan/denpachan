@@ -74,6 +74,8 @@ private:
     vcam::Header* vcam_headers_[vcam::kNumCams] = {};
     int64_t last_audio_retry_qpc_ = 0;
     uint64_t last_audio_changes_ = 0;  // 前の tick で見たデバイスの増減の回数
+    // 設定を変えた回数。state で画面に渡し、変わったら画面が設定を読み直す (メトリクスの受信口から bot が変えた設定を、画面に出す)
+    uint64_t config_revision_ = 0;
     std::atomic<int> shutdown_request_{0};
     bool ffmpeg_ok_ = false;
     std::string ffmpeg_message_;  // 見つからないときの説明
