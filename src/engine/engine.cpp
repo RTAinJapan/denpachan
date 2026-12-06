@@ -210,6 +210,7 @@ void Engine::shutdown(bool stop_workers) {
 }
 
 void Engine::save_locked() {
+    ++config_revision_;  // 保存に失敗しても、動いている設定は変わっている
     std::string error;
     if (!save_config(config_path_, config_, error)) spdlog::error("cannot save config: {}", error);
 }
@@ -530,6 +531,7 @@ json Engine::state_locked() {
             {"rtmpServer", rtmp},
             {"audioDevices", audio_.devices_status()},
             {"audioDeviceChanges", audio_device_changes()},  // WASAPI のデバイスの増減の回数 (変わったら画面が一覧を読み直す)
+            {"configRevision", config_revision_},  // 設定を変えた回数 (変わったら画面が設定を読み直す。受信口からの変更も画面に出す)
             {"ffmpeg", {{"ok", ffmpeg_ok_}, {"message", message_json(ffmpeg_message_)}}}};
 }
 
