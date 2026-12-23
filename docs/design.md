@@ -711,7 +711,7 @@ worker (録画スレッド)                              ffmpeg.exe (優先度: 
 | 取得 | `getConfig`, `getState`, `listAudioDevices` |
 | 操作 | `startChannel(ch)`, `stopChannel(ch)`, `setMute(ch, mute)`, `setRecording(ch, enabled)`, `resetCam(cam)`, `shutdown` |
 | 設定 | `patchChannel(ch, patch)`, `patchGeneral(patch)` (JSON Merge Patch。検証してから保存・反映) |
-| 通知 | `state` (1 秒ごと。全チャンネルの worker の状態、映像・SRT・音声・録画のメトリクス、音声デバイス、RTMP サーバ、FFmpeg の有無。`audioDeviceChanges` は WASAPI のデバイスの増減の回数で、変わったら画面が `listAudioDevices` を読み直す。ASIO のドライバを開いてチャンネル数が分かったとき (前と変わったとき) も増やす。一覧の ASIO のチャンネル数は、開いたことがあれば開いたときの値、無ければ確かめた値) |
+| 通知 | `state` (1 秒ごと。全チャンネルの worker の状態、映像・SRT・音声・録画のメトリクス、音声デバイス、RTMP サーバ、FFmpeg の有無。`audioDeviceChanges` は WASAPI のデバイスの増減の回数で、変わったら画面が `listAudioDevices` を読み直す。ASIO のドライバを開いてチャンネル数が分かったとき (前と変わったとき) も増やす。一覧の ASIO のチャンネル数は、開いたことがあれば開いたときの値、無ければ確かめた値。`configRevision` は設定を変えた回数で、変わったら画面が `getConfig` を読み直す (メトリクスの受信口から bot が変えた受信の設定や、チャンネルの開始・停止を、画面に出す)) |
 
 - 設定の変更で worker に渡す内容が変われば、worker を起動し直す (繋ぎ直しになる)。ミュートと音声の出力先は worker を止めずに反映する (出力先の変わったデバイスだけ開き直す)。録画の設定も worker を止めずに反映する (§8.1)。
 - コマンドラインのクライアント `denpachan-ctl` (状態の確認、開始・停止、設定の変更) で、画面なしでも操作できる。

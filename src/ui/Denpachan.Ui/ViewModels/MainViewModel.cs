@@ -29,6 +29,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _systemSampling;
     private long _lastRtmpRestarts = -1;
     private double _lastAudioDeviceChanges = -1;  // engine が数えたデバイスの増減 (変わったら一覧を読み直す)
+    private double _lastConfigRevision = -1;      // engine が設定を変えた回数 (変わったら設定を読み直す)
     private bool _loadingDevices;                 // 一覧を読んでいる (ASIO の探査で時間がかかることがある)
     private bool _reloadDevices;                  // 読んでいる間にまた変わった
 
@@ -336,6 +337,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         var deviceChanges = state.Num("audioDeviceChanges");
         if (!relabel && _lastAudioDeviceChanges >= 0 && deviceChanges != _lastAudioDeviceChanges && Connected) _ = LoadDevicesAsync();
         _lastAudioDeviceChanges = deviceChanges;
+
+        // 設定が画面の外 (メトリクスの受信口。配信テストの bot など) から変わったら、読み直して表示 (入力の方式・接続先など) を合わせる。
+        // 読み直さないと、bot が入れた受信の設定が画面に出ず、カードには前の設定が出たままになる
+        var configRevision = state.Num("configRevision");
+        if (!relabel && _lastConfigRevision >= 0 && configRevision != _lastConfigRevision && Connected) _ = LoadConfigAsync();
+        _lastConfigRevision = configRevision;
     }
 
     public async Task LoadConfigAsync()
